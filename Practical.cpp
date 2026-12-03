@@ -529,3 +529,65 @@ int main() {
 
 
 /*Sorting Techniques*/
+#include <iostream>
+#include <algorithm>   // for swap()
+using namespace std;
+
+void bubbleSort(int a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        bool swapped = false;
+        for (int j = 0; j < n - i - 1; j++) {
+            if (a[j] > a[j + 1]) {
+                swap(a[j], a[j + 1]);
+                swapped = true;
+            }
+        }
+        if (!swapped) break;          // already sorted, stop early
+    }
+}
+
+void selectionSort(int a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j < n; j++)
+            if (a[j] < a[minIdx]) minIdx = j;
+        swap(a[i], a[minIdx]);
+    }
+}
+
+void insertionSort(int a[], int n) {
+    for (int i = 1; i < n; i++) {
+        int key = a[i];
+        int j = i - 1;
+        while (j >= 0 && a[j] > key) {
+            a[j + 1] = a[j];          // shift bigger element right
+            j--;
+        }
+        a[j + 1] = key;               // drop key into the gap
+    }
+}
+
+void display(int a[], int n) {
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
+    cout << endl;
+}
+
+int main() {
+    int n, ch;
+    cout << "How many numbers: ";
+    cin >> n;
+    int orig[100], a[100];
+    cout << "Enter numbers: ";
+    for (int i = 0; i < n; i++) cin >> orig[i];
+
+    do {
+        for (int i = 0; i < n; i++) a[i] = orig[i];   // fresh copy each time
+        cout << "\n1.Bubble 2.Selection 3.Insertion 0.Exit: ";
+        cin >> ch;
+        if (ch == 1) bubbleSort(a, n);
+        else if (ch == 2) selectionSort(a, n);
+        else if (ch == 3) insertionSort(a, n);
+        else continue;
+        display(a, n);
+    } while (ch != 0);
+}
