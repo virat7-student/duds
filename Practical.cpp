@@ -352,3 +352,180 @@ int main() {
         }
     } while (choice != 0);
 }
+
+
+/*BST*/
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node *left, *right;
+    Node(int x) { data = x; left = right = nullptr; }
+};
+
+class BST {
+    Node *root = nullptr;
+
+    Node* insertRec(Node *r, int x) {
+        if (r == nullptr) return new Node(x);
+        if (x < r->data) r->left = insertRec(r->left, x);
+        else if (x > r->data) r->right = insertRec(r->right, x);
+        else cout << "Duplicate not allowed\n";
+        return r;
+    }
+
+    Node* minNode(Node *r) {
+        while (r->left != nullptr) r = r->left;
+        return r;
+    }
+
+    Node* removeRec(Node *r, int x) {
+        if (r == nullptr) { cout << "Not found\n"; return nullptr; }
+        if (x < r->data) r->left = removeRec(r->left, x);
+        else if (x > r->data) r->right = removeRec(r->right, x);
+        else {
+            if (r->left == nullptr) { Node *t = r->right; delete r; return t; }
+            if (r->right == nullptr) { Node *t = r->left; delete r; return t; }
+            Node *s = minNode(r->right);
+            r->data = s->data;
+            r->right = removeRec(r->right, s->data);
+        }
+        return r;
+    }
+
+    Node* searchRec(Node *r, int x) {
+        if (r == nullptr || r->data == x) return r;
+        if (x < r->data) return searchRec(r->left, x);
+        return searchRec(r->right, x);
+    }
+
+    void preorder(Node *r)  { if (r) { cout << r->data << " "; preorder(r->left); preorder(r->right); } }
+    void inorder(Node *r)   { if (r) { inorder(r->left); cout << r->data << " "; inorder(r->right); } }
+    void postorder(Node *r) { if (r) { postorder(r->left); postorder(r->right); cout << r->data << " "; } }
+
+public:
+    void insert(int x) { root = insertRec(root, x); }
+    void remove(int x) { root = removeRec(root, x); }
+    bool search(int x) { return searchRec(root, x) != nullptr; }
+
+    void display() {
+        if (!root) { cout << "Tree is empty\n"; return; }
+        cout << "Preorder : "; preorder(root);  cout << endl;
+        cout << "Inorder  : "; inorder(root);   cout << endl;
+        cout << "Postorder: "; postorder(root); cout << endl;
+    }
+};
+
+int main() {
+    BST t;
+    int ch, x;
+    do {
+        cout << "\n1.Insert 2.Delete 3.Search 4.Display 0.Exit: ";
+        cin >> ch;
+        switch (ch) {
+            case 1: cout << "Value: "; cin >> x; t.insert(x); break;
+            case 2: cout << "Value: "; cin >> x; t.remove(x); break;
+            case 3: cout << "Value: "; cin >> x;
+                    cout << (t.search(x) ? "Found" : "Not found") << endl; break;
+            case 4: t.display(); break;
+        }
+    } while (ch != 0);
+}
+
+/*AVL*/
+
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+struct Node {
+    int data, height;
+    Node *left, *right;
+    Node(int x) { data = x; height = 1; left = right = nullptr; }
+};
+
+class AVL {
+    Node *root = nullptr;
+
+    int height(Node *n) { return n ? n->height : 0; }
+    int balance(Node *n) { return n ? height(n->left) - height(n->right) : 0; }
+    void update(Node *n) { n->height = 1 + max(height(n->left), height(n->right)); }
+
+    Node* rotateRight(Node *y) {
+        Node *x = y->left;
+        y->left = x->right;
+        x->right = y;
+        update(y);
+        update(x);
+        return x;
+    }
+
+    Node* rotateLeft(Node *x) {
+        Node *y = x->right;
+        x->right = y->left;
+        y->left = x;
+        update(x);
+        update(y);
+        return y;
+    }
+
+    Node* insertRec(Node *r, int x) {
+        if (r == nullptr) return new Node(x);
+        if (x < r->data) r->left = insertRec(r->left, x);
+        else if (x > r->data) r->right = insertRec(r->right, x);
+        else { cout << "Duplicate not allowed\n"; return r; }
+
+        update(r);
+        int b = balance(r);
+
+        if (b > 1 && x < r->left->data) return rotateRight(r);                 // LL
+        if (b < -1 && x > r->right->data) return rotateLeft(r);                // RR
+        if (b > 1 && x > r->left->data) {                                      // LR
+            r->left = rotateLeft(r->left);
+            return rotateRight(r);
+        }
+        if (b < -1 && x < r->right->data) {                                    // RL
+            r->right = rotateRight(r->right);
+            return rotateLeft(r);
+        }
+        return r;
+    }
+
+    Node* searchRec(Node *r, int x) {
+        if (r == nullptr || r->data == x) return r;
+        if (x < r->data) return searchRec(r->left, x);
+        return searchRec(r->right, x);
+    }
+
+    void preorder(Node *r) { if (r) { cout << r->data << " "; preorder(r->left); preorder(r->right); } }
+    void inorder(Node *r)  { if (r) { inorder(r->left); cout << r->data << " "; inorder(r->right); } }
+
+public:
+    void insert(int x) { root = insertRec(root, x); }
+    bool search(int x) { return searchRec(root, x) != nullptr; }
+    void display() {
+        if (!root) { cout << "Tree is empty\n"; return; }
+        cout << "Preorder: "; preorder(root); cout << endl;
+        cout << "Inorder : "; inorder(root);  cout << endl;
+    }
+};
+
+int main() {
+    AVL t;
+    int ch, x;
+    do {
+        cout << "\n1.Insert 2.Search 3.Display 0.Exit: ";
+        cin >> ch;
+        switch (ch) {
+            case 1: cout << "Value: "; cin >> x; t.insert(x); break;
+            case 2: cout << "Value: "; cin >> x;
+                    cout << (t.search(x) ? "Found" : "Not found") << endl; break;
+            case 3: t.display(); break;
+        }
+    } while (ch != 0);
+}
+
+
+/*Sorting Techniques*/
