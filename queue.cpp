@@ -46,3 +46,12 @@ int main() {
             cout << "Value: ";
             cin >> x;
             q.enqueue(x);
+        }
+        else if (ch == 2) {
+            x = q.dequeue();
+            if (x != -1) cout << "Removed " << x << endl;
+        }
+        else if (ch == 3) q.display();
+    } while (ch != 0);
+    return 0;
+}
