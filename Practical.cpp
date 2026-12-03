@@ -1,0 +1,219 @@
+/*SLL*/
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node *next;
+    Node(int x) { data = x; next = nullptr; }
+};
+
+class SLL {
+    Node *head = nullptr;
+public:
+    void insertBeg(int x) {
+        Node *n = new Node(x);
+        n->next = head;
+        head = n;
+    }
+
+    void insertAt(int x, int i) {
+        if (i < 1) { cout << "Invalid position\n"; return; }
+        if (i == 1) { insertBeg(x); return; }
+        Node *t = head;
+        for (int k = 1; k < i - 1 && t; k++) t = t->next;
+        if (!t) { cout << "Invalid position\n"; return; }
+        Node *n = new Node(x);
+        n->next = t->next;
+        t->next = n;
+    }
+
+    void removeBeg() {
+        if (!head) { cout << "Empty\n"; return; }
+        Node *t = head;
+        head = head->next;
+        delete t;
+    }
+
+    void removeAt(int i) {
+        if (!head) { cout << "Empty\n"; return; }
+        if (i < 1) { cout << "Invalid position\n"; return; }
+        if (i == 1) { removeBeg(); return; }
+        Node *t = head;
+        for (int k = 1; k < i - 1 && t; k++) t = t->next;
+        if (!t || !t->next) { cout << "Invalid position\n"; return; }
+        Node *d = t->next;
+        t->next = d->next;
+        delete d;
+    }
+
+    Node* search(int x) {
+        for (Node *t = head; t; t = t->next)
+            if (t->data == x) return t;
+        return nullptr;
+    }
+
+    void display() {
+        if (!head) { cout << "Empty\n"; return; }
+        for (Node *t = head; t; t = t->next) cout << t->data << " ";
+        cout << endl;
+    }
+};
+
+int main() {
+    SLL l;
+    int ch, x, i;
+    do {
+        cout << "\n1.InsertBeg 2.InsertAt 3.RemoveBeg 4.RemoveAt 5.Search 6.Display 0.Exit: ";
+        cin >> ch;
+        switch (ch) {
+            case 1: cout << "Value: "; cin >> x; l.insertBeg(x); break;
+            case 2: cout << "Value and position: "; cin >> x >> i; l.insertAt(x, i); break;
+            case 3: l.removeBeg(); break;
+            case 4: cout << "Position: "; cin >> i; l.removeAt(i); break;
+            case 5: cout << "Value: "; cin >> x;
+                    cout << (l.search(x) ? "Found" : "Not found") << endl; break;
+            case 6: l.display(); break;
+        }
+    } while (ch != 0);
+}
+
+
+/*DLL*/
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node *prev, *next;
+    Node(int x) { data = x; prev = next = nullptr; }
+};
+
+class DLL {
+    Node *head = nullptr, *tail = nullptr;
+public:
+    void insertBeg(int x) {
+        Node *n = new Node(x);
+        n->next = head;
+        if (head) head->prev = n; else tail = n;
+        head = n;
+    }
+
+    void insertEnd(int x) {
+        Node *n = new Node(x);
+        n->prev = tail;
+        if (tail) tail->next = n; else head = n;
+        tail = n;
+    }
+
+    void removeBeg() {
+        if (!head) { cout << "Empty\n"; return; }
+        Node *t = head;
+        head = head->next;
+        if (head) head->prev = nullptr; else tail = nullptr;
+        delete t;
+    }
+
+    void removeEnd() {
+        if (!tail) { cout << "Empty\n"; return; }
+        Node *t = tail;
+        tail = tail->prev;
+        if (tail) tail->next = nullptr; else head = nullptr;
+        delete t;
+    }
+
+    void display() {
+        if (!head) { cout << "Empty\n"; return; }
+        for (Node *t = head; t; t = t->next) cout << t->data << " ";
+        cout << endl;
+    }
+};
+
+int main() {
+    DLL l;
+    int ch, x;
+    do {
+        cout << "\n1.InsertBeg 2.InsertEnd 3.RemoveBeg 4.RemoveEnd 5.Display 0.Exit: ";
+        cin >> ch;
+        switch (ch) {
+            case 1: cout << "Value: "; cin >> x; l.insertBeg(x); break;
+            case 2: cout << "Value: "; cin >> x; l.insertEnd(x); break;
+            case 3: l.removeBeg(); break;
+            case 4: l.removeEnd(); break;
+            case 5: l.display(); break;
+        }
+    } while (ch != 0);
+}
+
+
+/*CLL*/
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node *next;
+    Node(int x) { data = x; next = nullptr; }
+};
+
+class CLL {
+    Node *last = nullptr;
+public:
+    void insert(int x) {
+        Node *n = new Node(x);
+        if (!last) { last = n; n->next = n; }
+        else { n->next = last->next; last->next = n; last = n; }
+    }
+
+    void removeX(int x) {
+        if (!last) { cout << "Empty\n"; return; }
+        Node *p = last, *c = last->next;
+        do {
+            if (c->data == x) {
+                if (c == p) last = nullptr;
+                else {
+                    p->next = c->next;
+                    if (c == last) last = p;
+                }
+                delete c;
+                return;
+            }
+            p = c; c = c->next;
+        } while (p != last);
+        cout << "Not found\n";
+    }
+
+    Node* search(int x) {
+        if (!last) return nullptr;
+        Node *t = last->next;
+        do {
+            if (t->data == x) return t;
+            t = t->next;
+        } while (t != last->next);
+        return nullptr;
+    }
+
+    void display() {
+        if (!last) { cout << "Empty\n"; return; }
+        Node *t = last->next;
+        do { cout << t->data << " "; t = t->next; } while (t != last->next);
+        cout << endl;
+    }
+};
+
+int main() {
+    CLL l;
+    int ch, x;
+    do {
+        cout << "\n1.Insert 2.Remove 3.Search 4.Display 0.Exit: ";
+        cin >> ch;
+        switch (ch) {
+            case 1: cout << "Value: "; cin >> x; l.insert(x); break;
+            case 2: cout << "Value: "; cin >> x; l.removeX(x); break;
+            case 3: cout << "Value: "; cin >> x;
+                    cout << (l.search(x) ? "Found" : "Not found") << endl; break;
+            case 4: l.display(); break;
+        }
+    } while (ch != 0);
+}
